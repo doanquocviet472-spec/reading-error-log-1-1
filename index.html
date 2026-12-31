@@ -541,7 +541,7 @@
 .profile-overlay{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(35,43,62,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.profile-card{width:min(100%,470px);padding:25px;border:1px solid rgba(255,255,255,.96);border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 25px 70px rgba(36,48,74,.2)}.profile-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}.profile-card-head .auth-step{margin:0}.profile-card-head h2{margin:5px 0 0;color:#35415a;font:700 23px Georgia,serif}.profile-close{width:34px;height:34px;border:1px solid #e3e7ed;border-radius:10px;background:#f5f6f8;color:#657188;font-size:22px;line-height:1;cursor:pointer}.profile-footnote{margin-top:15px;color:#8a93a5;font-size:10px;line-height:1.55}
 @media(max-width:780px){.auth-card{padding:25px 21px;border-radius:21px}.account-control{grid-column:1/-1;width:100%;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.25);justify-content:flex-end}.account-name{margin-right:auto}.hero-actions{align-items:stretch}}
 @media(max-width:480px){.auth-screen{padding:14px}.auth-card{padding:23px 18px}.auth-card>h1{font-size:30px}.account-control .top-btn{padding:9px 10px;font-size:11px}}
-.gis-btn-wrap{display:flex;justify-content:center;align-items:center;min-height:46px;margin:6px 0 4px}.account-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7);flex:none;background:rgba(255,255,255,.2)}.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#edf5f1;color:#3c6e5f;font-size:11px;font-weight:700}.auth-note{margin:12px 0 0;color:#737e92;font-size:11px;line-height:1.6;text-align:center}
+.gis-btn-wrap{display:flex;justify-content:center;align-items:center;min-height:46px;margin:6px 0 4px}.account-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7);flex:none;background:rgba(255,255,255,.2)}.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#edf5f1;color:#3c6e5f;font-size:11px;font-weight:700}.auth-note{margin:12px 0 0;color:#737e92;font-size:11px;line-height:1.6;text-align:center}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 16px;border-radius:12px;background:#f0f1f7;border:1px solid #e3e6f0}.auth-tab{border:0;border-radius:9px;padding:9px 10px;background:transparent;color:#5f6780;font-size:12px;font-weight:800;cursor:pointer;transition:.16s}.auth-tab.is-active{background:#fff;color:#4f4673;box-shadow:0 3px 10px rgba(45,58,87,.09)}.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8a93a5;font-size:11px;font-weight:700}.auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:#e4e7f0}
 @media print{.auth-screen,.profile-overlay,#import-legacy-btn,.account-control,#delete-test-btn{display:none!important}}
 
 </style>
@@ -558,9 +558,30 @@
       <strong>Chưa cấu hình Google OAuth / Apps Script.</strong>
       Điền <code>GOOGLE_CLIENT_ID</code> và <code>APPS_SCRIPT_URL</code> trong khối <code>GOOGLE_CONFIG</code> ở đầu JavaScript theo file <code>DEPLOY_GUIDE.md</code>.
     </div>
+    <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+      <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">Đăng nhập</button>
+      <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">Đăng ký (không cần Gmail)</button>
+    </div>
     <section id="auth-login-view">
+      <form id="local-login-form" class="auth-form">
+        <label>Tên đăng nhập<input class="auth-input" name="username" required minlength="3" maxlength="24" autocomplete="username" placeholder="vd: viet_ielts"></label>
+        <label>Mật khẩu<input class="auth-input" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
+        <button class="auth-submit" type="submit">Đăng nhập</button>
+      </form>
+      <div class="auth-divider"><span>hoặc</span></div>
       <div class="gis-btn-wrap" id="google-signin-btn"></div>
-      <p class="auth-note">Tự động tạo hồ sơ và bài luyện đầu tiên khi bạn đăng nhập lần đầu. Dữ liệu mỗi tài khoản được tách biệt hoàn toàn.</p>
+      <p class="auth-note">Mỗi tài khoản (Google hoặc username thường) đều có kho Reading riêng biệt trên Google Sheets.</p>
+    </section>
+    <section id="auth-register-view" hidden>
+      <form id="local-register-form" class="auth-form">
+        <label>Tên đăng nhập<input class="auth-input" name="username" required minlength="3" maxlength="24" autocomplete="username" placeholder="vd: viet_ielts"></label>
+        <small class="auth-help">3–24 ký tự: chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.</small>
+        <label>Tên hiển thị<input class="auth-input" name="display_name" required maxlength="100" autocomplete="name" placeholder="Tên của bạn"></label>
+        <label>Mật khẩu<input class="auth-input" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"></label>
+        <label>Xác nhận mật khẩu<input class="auth-input" name="confirm_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+        <button class="auth-submit" type="submit">Tạo tài khoản</button>
+      </form>
+      <p class="auth-note">Không cần Gmail hay xác minh email. Mật khẩu được băm (hash) trước khi lưu ở backend.</p>
     </section>
     <div class="auth-footer">Dữ liệu cá nhân được bảo vệ bằng Google Account Authentication (xác minh token tại Apps Script backend) và lưu trữ trên Google Sheets.</div>
   </section>
@@ -571,7 +592,7 @@
     <div class="profile-card-head"><div><div class="auth-step">ACCOUNT SETTINGS</div><h2 id="profile-modal-title">Hồ sơ tài khoản</h2></div><button class="profile-close" id="profile-close-btn" type="button" aria-label="Đóng">×</button></div>
     <form id="profile-edit-form" class="auth-form">
       <label>Tên hiển thị<input class="auth-input" name="display_name" required maxlength="100" autocomplete="name"></label>
-      <label>Email Google<input class="auth-input" name="email" type="email" readonly></label>
+      <label>Email / Tên đăng nhập<input class="auth-input" name="email" type="text" readonly></label>
       <label>Mã định danh người dùng (Google ID)<input class="auth-input" name="user_id" type="text" readonly></label>
       <button class="auth-submit" type="submit">Lưu thay đổi</button>
     </form>
@@ -802,10 +823,12 @@
   const appShell = $('#app-shell');
   const authScreen = $('#auth-screen');
   const SESSION_TOKEN_KEY = 'ielts-reading-google-id-token:' + location.pathname;
+  const LOCAL_SESSION_KEY = 'ielts-reading-local-session:' + location.pathname;
   const STORE_KEY = 'ielts-reading-error-log-v3:' + location.pathname;
   const LEGACY_STORE_KEY = 'ielts-reading-error-log-v2:' + location.pathname;
 
   let currentIdToken = '';
+  let currentSessionToken = '';
   let currentUser = null;
   let currentProfile = null;
   let appReady = false;
@@ -857,6 +880,10 @@
   }
   function storeSessionToken(token) {
     currentIdToken = token || '';
+    if (currentIdToken) {
+      currentSessionToken = '';
+      try { sessionStorage.removeItem(LOCAL_SESSION_KEY); } catch {}
+    }
     try {
       if (currentIdToken) sessionStorage.setItem(SESSION_TOKEN_KEY, currentIdToken);
       else sessionStorage.removeItem(SESSION_TOKEN_KEY);
@@ -865,6 +892,25 @@
   function readSessionToken() {
     try { return sessionStorage.getItem(SESSION_TOKEN_KEY) || ''; }
     catch { return ''; }
+  }
+  function storeLocalSession(token) {
+    currentSessionToken = token || '';
+    if (currentSessionToken) {
+      currentIdToken = '';
+      try { sessionStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
+    }
+    try {
+      if (currentSessionToken) sessionStorage.setItem(LOCAL_SESSION_KEY, currentSessionToken);
+      else sessionStorage.removeItem(LOCAL_SESSION_KEY);
+    } catch {}
+  }
+  function readLocalSession() {
+    try { return sessionStorage.getItem(LOCAL_SESSION_KEY) || ''; }
+    catch { return ''; }
+  }
+  function clearAllTokens() {
+    storeSessionToken('');
+    storeLocalSession('');
   }
 
   function authMessage(message, kind = 'info') {
@@ -928,19 +974,29 @@
    * to avoid CORS preflight OPTIONS issues on GitHub Pages.
    * Always sends the verified Google ID Token — never sends user_id as authority.
    */
-  async function apiCall(action, payload = {}) {
+  async function apiCall(action, payload = {}, options = {}) {
     if (!isConfigured()) {
       throw new Error('Chưa cấu hình GOOGLE_CLIENT_ID hoặc APPS_SCRIPT_URL.');
     }
-    if (!currentIdToken || !isTokenFresh(currentIdToken)) {
-      const expiredErr = new Error('Phiên đăng nhập Google đã hết hạn. Vui lòng đăng nhập lại bằng Google.');
-      expiredErr.code = 'AUTH_EXPIRED';
-      throw expiredErr;
+    const isPublic = Boolean(options.public);
+    const bodyObj = { action, payload };
+    if (!isPublic) {
+      if (currentSessionToken) {
+        bodyObj.sessionToken = currentSessionToken;
+      } else if (currentIdToken && isTokenFresh(currentIdToken)) {
+        bodyObj.idToken = currentIdToken;
+      } else {
+        const expiredErr = new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+        expiredErr.code = 'AUTH_EXPIRED';
+        throw expiredErr;
+      }
+    } else if (currentSessionToken) {
+      bodyObj.sessionToken = currentSessionToken;
     }
     const response = await fetch(GOOGLE_CONFIG.APPS_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, idToken: currentIdToken, payload }),
+      body: JSON.stringify(bodyObj),
       redirect: 'follow'
     });
     const text = await response.text();
@@ -953,8 +1009,8 @@
     if (!json.ok) {
       const err = new Error(json.error || 'Yêu cầu thất bại.');
       err.code = json.code || 'API_ERROR';
-      if (/^AUTH_/.test(err.code)) {
-        storeSessionToken('');
+      if (!isPublic && /^AUTH_/.test(err.code)) {
+        clearAllTokens();
         clearPrivateWorkspace();
         showAuth(friendlyError(err), 'error');
       }
@@ -1535,7 +1591,7 @@
     if (!currentProfile || !appReady) return;
     const formNode = $('#profile-edit-form');
     formNode.elements.display_name.value = currentProfile.display_name || '';
-    formNode.elements.email.value = currentProfile.email || '';
+    formNode.elements.email.value = currentProfile.email || (currentProfile.username ? '@' + currentProfile.username : '');
     formNode.elements.user_id.value = currentProfile.user_id || '';
     $('#profile-modal').hidden = false;
   });
@@ -1559,8 +1615,12 @@
     } catch (error) { showToast(`Không cập nhật được hồ sơ: ${friendlyError(error)}`); }
     finally { setButtonBusy(button, false); }
   });
-  $('#logout-btn').addEventListener('click', () => {
-    storeSessionToken('');
+  $('#logout-btn').addEventListener('click', async () => {
+    const tokenToRevoke = currentSessionToken;
+    if (tokenToRevoke && isConfigured()) {
+      try { await apiCall('logout_local', {}, { public: true }); } catch {}
+    }
+    clearAllTokens();
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch {}
     clearPrivateWorkspace();
     showAuth('Bạn đã đăng xuất. Dữ liệu riêng đã được gỡ khỏi giao diện.', 'info');
@@ -1676,6 +1736,112 @@
     }
   });
 
+  // Auth tabs (Login / Register without Gmail)
+  function switchAuthTab(tabName) {
+    document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+      const active = btn.dataset.authTab === tabName;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    $('#auth-login-view').hidden = tabName !== 'login';
+    $('#auth-register-view').hidden = tabName !== 'register';
+    authMessage('');
+  }
+  document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
+  });
+
+  // Local username/password login (no Gmail required)
+  $('#local-login-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const submitBtn = formEl.querySelector('[type="submit"]');
+    const data = new FormData(formEl);
+    const username = String(data.get('username') || '').trim().toLowerCase();
+    const password = String(data.get('password') || '');
+    setButtonBusy(submitBtn, true, 'Đang đăng nhập…');
+    authMessage('Đang kiểm tra tài khoản…', 'info');
+    try {
+      const result = await apiCall('login_local', { username, password }, { public: true });
+      clearPrivateWorkspace();
+      storeLocalSession(result.sessionToken);
+      applyServerState(result);
+      appReady = true;
+      authScreen.hidden = true;
+      appShell.hidden = false;
+      formEl.reset();
+      authMessage('');
+      showToast(`Đã đăng nhập: ${currentProfile.display_name || currentProfile.username}`);
+    } catch (error) {
+      authMessage(friendlyError(error), 'error');
+    } finally {
+      setButtonBusy(submitBtn, false);
+    }
+  });
+
+  // Local username/password register (no Gmail required)
+  $('#local-register-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const formEl = event.currentTarget;
+    const submitBtn = formEl.querySelector('[type="submit"]');
+    const data = new FormData(formEl);
+    const username = String(data.get('username') || '').trim().toLowerCase();
+    const display_name = String(data.get('display_name') || '').trim();
+    const password = String(data.get('password') || '');
+    const confirm = String(data.get('confirm_password') || '');
+
+    if (!/^[a-z0-9_][a-z0-9_.-]{2,23}$/.test(username)) {
+      authMessage('Tên đăng nhập cần 3–24 ký tự: chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.', 'error');
+      return;
+    }
+    if (password.length < 6) {
+      authMessage('Mật khẩu cần ít nhất 6 ký tự.', 'error');
+      return;
+    }
+    if (password !== confirm) {
+      authMessage('Mật khẩu xác nhận không khớp.', 'error');
+      return;
+    }
+
+    setButtonBusy(submitBtn, true, 'Đang tạo tài khoản…');
+    authMessage('Đang tạo tài khoản mới trên Google Sheets…', 'info');
+    try {
+      const result = await apiCall('register_local', { username, display_name, password }, { public: true });
+      clearPrivateWorkspace();
+      storeLocalSession(result.sessionToken);
+      applyServerState(result);
+      appReady = true;
+      authScreen.hidden = true;
+      appShell.hidden = false;
+      formEl.reset();
+      authMessage('');
+      showToast(`Tạo tài khoản thành công! Chào mừng ${currentProfile.display_name}.`);
+    } catch (error) {
+      authMessage(friendlyError(error), 'error');
+    } finally {
+      setButtonBusy(submitBtn, false);
+    }
+  });
+
+  async function restoreLocalSession(token) {
+    clearPrivateWorkspace();
+    storeLocalSession(token);
+    authScreen.hidden = false;
+    authMessage('Đang khôi phục phiên đăng nhập…', 'info');
+    try {
+      const data = await apiCall('bootstrap', {});
+      applyServerState(data);
+      appReady = true;
+      authScreen.hidden = true;
+      appShell.hidden = false;
+      authMessage('');
+    } catch (error) {
+      clearAllTokens();
+      clearPrivateWorkspace();
+      showAuth(friendlyError(error), 'info');
+    }
+  }
+
   // Boot: load Google Identity Services SDK, then restore temporary session if still valid.
   $('#date').value = localDate();
   const gisScript = document.createElement('script');
@@ -1688,12 +1854,15 @@
       showAuth('Ứng dụng đã sẵn sàng về giao diện. Hãy điền GOOGLE_CLIENT_ID và APPS_SCRIPT_URL để kích hoạt đăng nhập Google.', 'error');
       return;
     }
+    const savedLocal = readLocalSession();
     const savedToken = readSessionToken();
-    if (savedToken && isTokenFresh(savedToken)) {
+    if (savedLocal) {
+      await restoreLocalSession(savedLocal);
+    } else if (savedToken && isTokenFresh(savedToken)) {
       await handleGoogleCredential(savedToken);
     } else {
-      storeSessionToken('');
-      showAuth('Đăng nhập bằng Google để tải kho dữ liệu Reading của bạn.', 'info');
+      clearAllTokens();
+      showAuth('Đăng nhập bằng tài khoản thường hoặc Google để tải kho Reading của bạn.', 'info');
     }
   };
   gisScript.onerror = () => {
