@@ -16,7 +16,7 @@
     [hidden]{display:none!important}
     body{margin:0;background:radial-gradient(circle at 5% 0%,#eeeaff 0,transparent 28%),radial-gradient(circle at 100% 8%,#e5f6ff 0,transparent 24%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
     button,input,select,textarea{font:inherit}
-    button{cursor:pointer}
+    button{cursor:pointer;touch-action:manipulation}
     .app{max-width:1500px;margin:0 auto;padding:28px clamp(14px,3vw,42px) 42px}
     .hero{position:relative;overflow:hidden;border-radius:28px;padding:28px 30px 26px;color:#fff;background:linear-gradient(116deg,#6258cd 0%,#7669e2 47%,#579ee8 100%);box-shadow:0 18px 42px rgba(98,88,205,.22)}
     .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
@@ -742,8 +742,9 @@
   if (!canvas || !hero || !window.THREE || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try {
     const THREE = window.THREE;
-    const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'low-power'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const isMobile = window.matchMedia('(max-width: 780px)').matches;
+    const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:!isMobile, powerPreference:'low-power', preserveDrawingBuffer:false});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
@@ -780,21 +781,64 @@
       camera.position.x = w < 650 ? 1.3 : 0;
     };
     const ro = new ResizeObserver(resize); ro.observe(hero); resize();
-    let raf=0, start=performance.now();
-    const animate = now => {
-      raf=requestAnimationFrame(animate);
-      const t=(now-start)*.00035;
-      objects.forEach((o,i)=>{o.rotation.x+=.0015+(i%2)*.0007;o.rotation.y+=.002+(i%3)*.0005;o.position.y += Math.sin(t*2+i)*.0009;});
-      group.rotation.y=Math.sin(t*.7)*.08;
-      particles.rotation.y=t*.12;
-      renderer.render(scene,camera);
+
+    let raf = 0, start = performance.now(), inView = true, contextLost = false, disposed = false;
+    const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    const startLoop = () => {
+      if (disposed || contextLost || document.hidden || !inView || raf) return;
+      raf = requestAnimationFrame(animate);
     };
-    const visibility = new IntersectionObserver(entries=>{
-      if(entries[0].isIntersecting){if(!raf) raf=requestAnimationFrame(animate);}
-      else {cancelAnimationFrame(raf);raf=0;}
+    const animate = now => {
+      raf = 0;
+      if (disposed || contextLost || document.hidden || !inView) return;
+      const t = (now - start) * .00035;
+      objects.forEach((o,i)=>{o.rotation.x+=.0015+(i%2)*.0007;o.rotation.y+=.002+(i%3)*.0005;o.position.y += Math.sin(t*2+i)*.0009;});
+      group.rotation.y = Math.sin(t*.7)*.08;
+      particles.rotation.y = t*.12;
+      renderer.render(scene,camera);
+      raf = requestAnimationFrame(animate);
+    };
+
+    const visibility = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0]?.isIntersecting);
+      if (inView) startLoop(); else stopLoop();
     });
     visibility.observe(hero);
-    window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);ro.disconnect();visibility.disconnect();renderer.dispose();particlesGeo.dispose();mats.forEach(m=>m.dispose());},{once:true});
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      contextLost = true;
+      stopLoop();
+    }, false);
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      resize();
+      startLoop();
+    }, false);
+
+    // bfcache-safe lifecycle: pause on pagehide, resume on pageshow; only dispose on final unload
+    window.addEventListener('pagehide', event => {
+      stopLoop();
+      if (!event.persisted && !disposed) {
+        disposed = true;
+        ro.disconnect();
+        visibility.disconnect();
+        renderer.dispose();
+        particlesGeo.dispose();
+        mats.forEach(m => m.dispose());
+      }
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && !disposed) {
+        resize();
+        startLoop();
+      }
+    });
+    startLoop();
   } catch(err) {
     canvas.style.display='none';
     console.warn('3D background unavailable; CSS gradient fallback active.',err);
@@ -974,9 +1018,27 @@
    * to avoid CORS preflight OPTIONS issues on GitHub Pages.
    * Always sends the verified Google ID Token — never sends user_id as authority.
    */
+  const SAFE_RETRY_ACTIONS = new Set(['bootstrap', 'get_all', 'health']);
+  const API_TIMEOUT_MS = 25000;
+
+  async function fetchWithTimeout(url, init, timeoutMs = API_TIMEOUT_MS) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, controller ? { ...init, signal: controller.signal } : init);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   async function apiCall(action, payload = {}, options = {}) {
     if (!isConfigured()) {
       throw new Error('Chưa cấu hình GOOGLE_CLIENT_ID hoặc APPS_SCRIPT_URL.');
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const offlineErr = new Error('Thiết bị đang mất kết nối mạng. Dữ liệu đang nhập vẫn được giữ nguyên — hãy thử lại khi có mạng.');
+      offlineErr.code = 'NETWORK_OFFLINE';
+      throw offlineErr;
     }
     const isPublic = Boolean(options.public);
     const bodyObj = { action, payload };
@@ -993,30 +1055,53 @@
     } else if (currentSessionToken) {
       bodyObj.sessionToken = currentSessionToken;
     }
-    const response = await fetch(GOOGLE_CONFIG.APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(bodyObj),
-      redirect: 'follow'
-    });
-    const text = await response.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      throw new Error('Phản hồi từ Apps Script không hợp lệ. Kiểm tra lại deployment Web App (Access: Anyone).');
-    }
-    if (!json.ok) {
-      const err = new Error(json.error || 'Yêu cầu thất bại.');
-      err.code = json.code || 'API_ERROR';
-      if (!isPublic && /^AUTH_/.test(err.code)) {
-        clearAllTokens();
-        clearPrivateWorkspace();
-        showAuth(friendlyError(err), 'error');
+
+    const maxAttempts = SAFE_RETRY_ACTIONS.has(action) ? 2 : 1;
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const response = await fetchWithTimeout(GOOGLE_CONFIG.APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj),
+          redirect: 'follow'
+        });
+        const text = await response.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('Phản hồi từ Apps Script không hợp lệ. Kiểm tra lại deployment Web App (Access: Anyone).');
+        }
+        if (!json.ok) {
+          const err = new Error(json.error || 'Yêu cầu thất bại.');
+          err.code = json.code || 'API_ERROR';
+          // Only clear session & return to login on explicit server auth rejection, NEVER on network failure
+          if (!isPublic && /^AUTH_(EXPIRED|REQUIRED|INVALID_)/.test(err.code)) {
+            saveFormDraft();
+            clearAllTokens();
+            clearPrivateWorkspace();
+            showAuth(friendlyError(err), 'error');
+          }
+          throw err;
+        }
+        return json.data;
+      } catch (err) {
+        lastError = err;
+        const isAbort = err && err.name === 'AbortError';
+        const isTransientNetwork = isAbort || /Failed to fetch|NetworkError|fetch failed|Load failed/i.test(String(err?.message || ''));
+        if (isAbort) {
+          lastError = new Error('Kết nối máy chủ quá chậm (timeout). Dữ liệu đang nhập vẫn được giữ nguyên — hãy thử lại.');
+          lastError.code = 'NETWORK_TIMEOUT';
+        }
+        if (attempt < maxAttempts && isTransientNetwork && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+          await new Promise(r => setTimeout(r, 900 * attempt));
+          continue;
+        }
+        throw lastError;
       }
-      throw err;
     }
-    return json.data;
+    throw lastError || new Error('Không thể kết nối máy chủ.');
   }
 
   function mapSessionRow(row) {
@@ -1089,6 +1174,7 @@
       authScreen.hidden = true;
       appShell.hidden = false;
       authMessage('');
+      restoreFormDraftIfAny();
       showToast(`Đã đăng nhập: ${currentProfile.display_name || currentProfile.email}`);
     } catch (error) {
       storeSessionToken('');
@@ -1230,7 +1316,7 @@
         <td class="vocab-text">${escapeHTML(item.vocab || '—')}</td>
         <td><span class="reason">${escapeHTML(item.reason)}</span></td>
         <td class="note-text">${escapeHTML(combinedNote || '—')}</td>
-        <td class="no-print"><div class="row-actions"><button class="icon-btn" data-edit="${escapeHTML(item.id)}" title="Sửa bản ghi" aria-label="Sửa">${icons.edit}</button><button class="icon-btn delete" data-delete="${escapeHTML(item.id)}" title="Xóa bản ghi" aria-label="Xóa">${icons.delete}</button></div></td>
+        <td class="no-print"><div class="row-actions"><button class="icon-btn" type="button" data-edit="${escapeHTML(item.id)}" title="Sửa bản ghi" aria-label="Sửa">${icons.edit}</button><button class="icon-btn delete" type="button" data-delete="${escapeHTML(item.id)}" title="Xóa bản ghi" aria-label="Xóa">${icons.delete}</button></div></td>
       </tr>`;
     }).join('');
   }
@@ -1294,7 +1380,7 @@
   typeTrigger.addEventListener('click',()=>{if(typeMenu.hidden)openTypeMenu(true);else closeTypeMenu();});
   typeOptions.addEventListener('click',event=>{
     const option=event.target.closest('[data-type-value]');if(!option)return;
-    typeSelect.value=option.dataset.typeValue;syncTypePicker();closeTypeMenu(true);
+    typeSelect.value=option.dataset.typeValue;syncTypePicker();closeTypeMenu(true);saveFormDraft();
   });
   typeSearch.addEventListener('input',()=>renderTypeOptions(typeSearch.value));
   typeSearch.addEventListener('keydown',event=>{
@@ -1380,6 +1466,7 @@
     reasonSelect.value = option.dataset.reasonValue;
     syncReasonPicker();
     closeReasonMenu(true);
+    saveFormDraft();
   });
   reasonSearch.addEventListener('input', () => renderReasonOptions(reasonSearch.value));
   reasonSearch.addEventListener('keydown', event => {
@@ -1406,6 +1493,106 @@
   syncReasonPicker();
   renderReasonOptions();
 
+  // Temporary unsaved draft protection (sessionStorage only — NOT a database).
+  // Protects typed form content if Android/iOS discards the background tab.
+  const DRAFT_KEY_PREFIX = 'ielts-reading-draft:' + location.pathname + ':';
+  function getDraftKey() {
+    return DRAFT_KEY_PREFIX + (currentUser?.id || 'anon');
+  }
+  function isFormDirty() {
+    if (!form) return false;
+    return ['questions', 'vocab', 'note', 'lesson', 'type', 'reason'].some(
+      k => String(form.elements[k]?.value || '').trim().length > 0
+    );
+  }
+  function saveFormDraft() {
+    try {
+      if (!appReady || !currentUser || !form) return;
+      if (!isFormDirty()) {
+        sessionStorage.removeItem(getDraftKey());
+        return;
+      }
+      const draft = {
+        activeTestId,
+        editingId,
+        date: form.elements.date?.value || '',
+        passage: form.elements.passage?.value || '1',
+        type: form.elements.type?.value || '',
+        questions: form.elements.questions?.value || '',
+        vocab: form.elements.vocab?.value || '',
+        reason: form.elements.reason?.value || '',
+        note: form.elements.note?.value || '',
+        lesson: form.elements.lesson?.value || '',
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem(getDraftKey(), JSON.stringify(draft));
+    } catch {}
+  }
+  function clearFormDraft() {
+    try { sessionStorage.removeItem(getDraftKey()); } catch {}
+  }
+  function restoreFormDraftIfAny() {
+    try {
+      if (!appReady || !currentUser || !form) return;
+      const raw = sessionStorage.getItem(getDraftKey());
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || Date.now() - Number(draft.savedAt || 0) > 24 * 60 * 60 * 1000) {
+        clearFormDraft();
+        return;
+      }
+      if (draft.activeTestId && tests.some(t => t.id === draft.activeTestId)) {
+        activeTestId = draft.activeTestId;
+        render();
+      }
+      ['date', 'passage', 'type', 'questions', 'vocab', 'reason', 'note', 'lesson'].forEach(k => {
+        if (draft[k] !== undefined && form.elements[k]) form.elements[k].value = draft[k];
+      });
+      if (draft.editingId && entries.some(x => String(x.id) === String(draft.editingId))) {
+        editingId = draft.editingId;
+        $('#form-title').textContent = 'Chỉnh sửa lỗi';
+        $('#submit-btn span').textContent = 'Cập nhật';
+        $('#cancel-edit').hidden = false;
+      }
+      syncTypePicker();
+      syncReasonPicker();
+      showToast('Đã khôi phục nội dung nháp chưa lưu.');
+    } catch {}
+  }
+
+  // Persist draft safely on input/change and on mobile backgrounding
+  form.addEventListener('input', saveFormDraft);
+  form.addEventListener('change', saveFormDraft);
+  let draftObserverInstalled = false;
+  if (!draftObserverInstalled) {
+    draftObserverInstalled = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveFormDraft();
+    });
+    window.addEventListener('pagehide', () => {
+      saveFormDraft();
+    });
+    window.addEventListener('pageshow', event => {
+      // bfcache restore: keep current workspace & state intact, never re-init or wipe data
+      if (event.persisted && appReady) {
+        renderTabs();
+      }
+    });
+    window.addEventListener('offline', () => {
+      if (appReady) showToast('Đang ngoại tuyến — nội dung bạn nhập vẫn được giữ an toàn.');
+    });
+    window.addEventListener('online', () => {
+      if (appReady) showToast('Đã kết nối mạng trở lại. Bạn có thể tiếp tục lưu dữ liệu.');
+    });
+    window.addEventListener('beforeunload', event => {
+      if (appReady && isFormDirty()) {
+        saveFormDraft();
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+  }
+
   function resetForm() {
     form.reset();
     $('#date').value = localDate();
@@ -1416,6 +1603,7 @@
     $('#submit-btn span').textContent = 'Lưu lỗi';
     $('#submit-btn svg').innerHTML = '<path d="M12 5v14M5 12h14"/>';
     $('#cancel-edit').hidden = true;
+    clearFormDraft();
   }
   function getFormEntry() {
     const data = new FormData(form);
@@ -1620,6 +1808,7 @@
     if (tokenToRevoke && isConfigured()) {
       try { await apiCall('logout_local', {}, { public: true }); } catch {}
     }
+    clearFormDraft();
     clearAllTokens();
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch {}
     clearPrivateWorkspace();
@@ -1771,6 +1960,7 @@
       appShell.hidden = false;
       formEl.reset();
       authMessage('');
+      restoreFormDraftIfAny();
       showToast(`Đã đăng nhập: ${currentProfile.display_name || currentProfile.username}`);
     } catch (error) {
       authMessage(friendlyError(error), 'error');
@@ -1835,6 +2025,7 @@
       authScreen.hidden = true;
       appShell.hidden = false;
       authMessage('');
+      restoreFormDraftIfAny();
     } catch (error) {
       clearAllTokens();
       clearPrivateWorkspace();
@@ -1842,8 +2033,14 @@
     }
   }
 
+  // Controlled error guards: prevent silent mobile hangs or crashes
+  window.addEventListener('unhandledrejection', event => {
+    console.warn('Unhandled promise rejection:', event.reason);
+  });
+
   // Boot: load Google Identity Services SDK, then restore temporary session if still valid.
   $('#date').value = localDate();
+  if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
   const gisScript = document.createElement('script');
   gisScript.src = 'https://accounts.google.com/gsi/client';
   gisScript.async = true;
@@ -1870,6 +2067,7 @@
     showAuth('Không tải được Google Identity Services SDK. Kiểm tra kết nối mạng rồi tải lại trang.', 'error');
   };
   document.head.appendChild(gisScript);
+  }
 })();
 </script>
 </body>
