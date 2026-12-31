@@ -541,7 +541,7 @@
 .profile-overlay{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;overflow:auto;padding:20px;background:rgba(35,43,62,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.profile-card{width:min(100%,470px);padding:25px;border:1px solid rgba(255,255,255,.96);border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 25px 70px rgba(36,48,74,.2)}.profile-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}.profile-card-head .auth-step{margin:0}.profile-card-head h2{margin:5px 0 0;color:#35415a;font:700 23px Georgia,serif}.profile-close{width:34px;height:34px;border:1px solid #e3e7ed;border-radius:10px;background:#f5f6f8;color:#657188;font-size:22px;line-height:1;cursor:pointer}.profile-footnote{margin-top:15px;color:#8a93a5;font-size:10px;line-height:1.55}
 @media(max-width:780px){.auth-card{padding:25px 21px;border-radius:21px}.account-control{grid-column:1/-1;width:100%;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.25);justify-content:flex-end}.account-name{margin-right:auto}.hero-actions{align-items:stretch}}
 @media(max-width:480px){.auth-screen{padding:14px}.auth-card{padding:23px 18px}.auth-card>h1{font-size:30px}.account-control .top-btn{padding:9px 10px;font-size:11px}}
-.gis-btn-wrap{display:flex;justify-content:center;align-items:center;min-height:46px;margin:6px 0 4px}.account-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7);flex:none;background:rgba(255,255,255,.2)}.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#edf5f1;color:#3c6e5f;font-size:11px;font-weight:700}.auth-note{margin:12px 0 0;color:#737e92;font-size:11px;line-height:1.6;text-align:center}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 16px;border-radius:12px;background:#f0f1f7;border:1px solid #e3e6f0}.auth-tab{border:0;border-radius:9px;padding:9px 10px;background:transparent;color:#5f6780;font-size:12px;font-weight:800;cursor:pointer;transition:.16s}.auth-tab.is-active{background:#fff;color:#4f4673;box-shadow:0 3px 10px rgba(45,58,87,.09)}.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8a93a5;font-size:11px;font-weight:700}.auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:#e4e7f0}
+.gis-btn-wrap{display:flex;justify-content:center;align-items:center;min-height:46px;margin:6px 0 4px}.account-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7);flex:none;background:rgba(255,255,255,.2)}.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:750;cursor:pointer;backdrop-filter:blur(10px);transition:.18s;white-space:nowrap}.sync-pill:hover{background:rgba(255,255,255,.26)}.sync-pill .sync-dot{width:7px;height:7px;border-radius:50%;background:#6ef2c4;flex:none}.sync-pill.pending .sync-dot{background:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25)}.sync-pill.syncing .sync-dot{background:#7fd8ff;animation:syncPulse 1s ease-in-out infinite}.sync-pill.offline .sync-dot{background:#ff8fa3}@keyframes syncPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}@media print{.sync-pill{display:none!important}}.auth-note{margin:12px 0 0;color:#737e92;font-size:11px;line-height:1.6;text-align:center}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 16px;border-radius:12px;background:#f0f1f7;border:1px solid #e3e6f0}.auth-tab{border:0;border-radius:9px;padding:9px 10px;background:transparent;color:#5f6780;font-size:12px;font-weight:800;cursor:pointer;transition:.16s}.auth-tab.is-active{background:#fff;color:#4f4673;box-shadow:0 3px 10px rgba(45,58,87,.09)}.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:#8a93a5;font-size:11px;font-weight:700}.auth-divider:before,.auth-divider:after{content:'';flex:1;height:1px;background:#e4e7f0}
 @media print{.auth-screen,.profile-overlay,#import-legacy-btn,.account-control,#delete-test-btn{display:none!important}}
 
 </style>
@@ -626,7 +626,7 @@
         </button>
         <button class="top-btn" id="import-legacy-btn" type="button" title="Nhập dữ liệu từ bản HTML/localStorage cũ">Nhập dữ liệu cũ</button>
         <div class="account-control">
-          <img class="account-avatar" id="account-avatar" alt="" hidden><span class="account-name" id="account-name">Tài khoản</span>
+          <button class="sync-pill" id="sync-status-btn" type="button" title="Nhấn để đồng bộ ngay với Google Sheets"><span class="sync-dot"></span><span id="sync-status-text">Đã đồng bộ</span></button><img class="account-avatar" id="account-avatar" alt="" hidden><span class="account-name" id="account-name">Tài khoản</span>
           <button class="top-btn" id="profile-btn" type="button">Hồ sơ</button>
           <button class="top-btn" id="logout-btn" type="button">Đăng xuất</button>
         </div>
@@ -978,6 +978,8 @@
     renderGoogleButton();
   }
   function clearPrivateWorkspace() {
+    stopPeriodicSync();
+    syncQueue = [];
     appReady = false;
     currentUser = null;
     currentProfile = null;
@@ -1131,6 +1133,286 @@
       createdAt: row.created_at || ''
     };
   }
+  /* ========================================================================
+   * INSTANT TEMP CACHE + DEBOUNCED / PERIODIC BATCH SYNC ENGINE
+   * Google Sheets remains the authoritative database; localStorage here is
+   * strictly a per-user temporary cache & outgoing sync queue so logging is
+   * instant (<5ms) instead of blocking 2-3s per item.
+   * ====================================================================== */
+  const SYNC_DEBOUNCE_MS = 3500;
+  const SYNC_INTERVAL_MS = 20000;
+  const CACHE_PREFIX = 'ielts-reading-cache-v1:' + location.pathname + ':';
+  const QUEUE_PREFIX = 'ielts-reading-queue-v1:' + location.pathname + ':';
+
+  let syncQueue = [];
+  let syncDebounceTimer = null;
+  let syncIntervalTimer = null;
+  let isSyncing = false;
+  let lastSyncError = '';
+
+  const genTempId = prefix => `tmp_${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const cacheKeyFor = uid => CACHE_PREFIX + uid;
+  const queueKeyFor = uid => QUEUE_PREFIX + uid;
+
+  function loadUserCache(uid) {
+    try {
+      const raw = localStorage.getItem(cacheKeyFor(uid));
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+  function saveUserCache() {
+    if (!currentUser?.id) return;
+    try {
+      localStorage.setItem(cacheKeyFor(currentUser.id), JSON.stringify({
+        profile: currentProfile,
+        sessions: tests,
+        errors: entries,
+        activeTestId,
+        cachedAt: Date.now()
+      }));
+    } catch {}
+  }
+  function loadUserQueue(uid) {
+    try {
+      const raw = localStorage.getItem(queueKeyFor(uid));
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+  function saveUserQueue() {
+    if (!currentUser?.id) return;
+    try {
+      if (syncQueue.length) localStorage.setItem(queueKeyFor(currentUser.id), JSON.stringify(syncQueue));
+      else localStorage.removeItem(queueKeyFor(currentUser.id));
+    } catch {}
+  }
+
+  function updateSyncBadge() {
+    const btn = $('#sync-status-btn');
+    const txt = $('#sync-status-text');
+    if (!btn || !txt) return;
+    const count = syncQueue.length;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    btn.classList.remove('pending', 'syncing', 'offline');
+    if (isSyncing) {
+      btn.classList.add('syncing');
+      txt.textContent = count ? `Đang lưu (${count})…` : 'Đang đồng bộ…';
+    } else if (offline) {
+      btn.classList.add('offline');
+      txt.textContent = count ? `Ngoại tuyến (${count})` : 'Ngoại tuyến';
+    } else if (count > 0) {
+      btn.classList.add('pending');
+      txt.textContent = lastSyncError ? `Lỗi lưu (${count}) · Thử lại` : `Chờ lưu (${count})`;
+    } else {
+      txt.textContent = 'Đã đồng bộ';
+    }
+  }
+
+  function enqueueSyncOp(type, data) {
+    const op = {
+      opId: genTempId('op'),
+      type,
+      data,
+      createdAt: Date.now()
+    };
+    // Smart coalescing: if updating/deleting an unsynced temp record, fold it cleanly!
+    if (type === 'update_error') {
+      const idx = syncQueue.findIndex(q =>
+        (q.type === 'create_error' && q.data.temp_id === data.error_id) ||
+        (q.type === 'update_error' && q.data.error_id === data.error_id)
+      );
+      if (idx !== -1) {
+        if (syncQueue[idx].type === 'create_error') {
+          syncQueue[idx].data = { ...syncQueue[idx].data, ...data, temp_id: syncQueue[idx].data.temp_id };
+        } else {
+          syncQueue[idx].data = { ...syncQueue[idx].data, ...data };
+        }
+        saveUserQueue();
+        saveUserCache();
+        updateSyncBadge();
+        scheduleSync();
+        return;
+      }
+    } else if (type === 'delete_error') {
+      const createIdx = syncQueue.findIndex(q => q.type === 'create_error' && q.data.temp_id === data.error_id);
+      if (createIdx !== -1) {
+        syncQueue.splice(createIdx, 1);
+        syncQueue = syncQueue.filter(q => !(q.type === 'update_error' && q.data.error_id === data.error_id));
+        saveUserQueue();
+        saveUserCache();
+        updateSyncBadge();
+        return;
+      }
+      syncQueue = syncQueue.filter(q => !(q.type === 'update_error' && q.data.error_id === data.error_id));
+    } else if (type === 'update_session') {
+      const idx = syncQueue.findIndex(q =>
+        (q.type === 'create_session' && q.data.temp_id === data.session_id) ||
+        (q.type === 'update_session' && q.data.session_id === data.session_id)
+      );
+      if (idx !== -1) {
+        syncQueue[idx].data = { ...syncQueue[idx].data, ...data };
+        saveUserQueue();
+        saveUserCache();
+        updateSyncBadge();
+        scheduleSync();
+        return;
+      }
+    } else if (type === 'delete_session') {
+      const createIdx = syncQueue.findIndex(q => q.type === 'create_session' && q.data.temp_id === data.session_id);
+      if (createIdx !== -1) {
+        syncQueue.splice(createIdx, 1);
+        syncQueue = syncQueue.filter(q => q.data.session_id !== data.session_id);
+        saveUserQueue();
+        saveUserCache();
+        updateSyncBadge();
+        return;
+      }
+      syncQueue = syncQueue.filter(q => !(q.type === 'update_session' && q.data.session_id === data.session_id));
+    }
+
+    syncQueue.push(op);
+    lastSyncError = '';
+    saveUserQueue();
+    saveUserCache();
+    updateSyncBadge();
+    scheduleSync();
+  }
+
+  function scheduleSync(delayMs = SYNC_DEBOUNCE_MS) {
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => { flushSyncQueue(); }, delayMs);
+  }
+
+  function startPeriodicSync() {
+    stopPeriodicSync();
+    syncIntervalTimer = setInterval(() => {
+      if (appReady && syncQueue.length > 0 && !isSyncing) {
+        flushSyncQueue();
+      }
+    }, SYNC_INTERVAL_MS);
+  }
+  function stopPeriodicSync() {
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = null;
+    if (syncIntervalTimer) { clearInterval(syncIntervalTimer); syncIntervalTimer = null; }
+  }
+
+  async function flushSyncQueue(showFeedback = false) {
+    if (!appReady || !currentUser?.id || isSyncing) return;
+    if (syncQueue.length === 0) {
+      updateSyncBadge();
+      if (showFeedback) showToast('Tất cả dữ liệu đã được đồng bộ lên Google Sheets.');
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      updateSyncBadge();
+      if (showFeedback) showToast('Đang ngoại tuyến — dữ liệu sẽ tự đồng bộ khi có mạng.');
+      return;
+    }
+
+    isSyncing = true;
+    lastSyncError = '';
+    updateSyncBadge();
+    const batch = syncQueue.slice(0, 100);
+    const batchIds = new Set(batch.map(o => o.opId));
+
+    try {
+      let res;
+      try {
+        res = await apiCall('sync_batch', { operations: batch });
+      } catch (batchErr) {
+        // Graceful fallback if Code.gs has not been redeployed with sync_batch yet
+        if (/Action không được hỗ trợ.*sync_batch/i.test(String(batchErr?.message || ''))) {
+          await flushQueueIndividually_(batch);
+          return;
+        }
+        throw batchErr;
+      }
+
+      const failedIds = new Set((res.failed || []).map(f => f.opId));
+      // Keep only failed ops + any new ops added while this request was in flight
+      syncQueue = syncQueue.filter(o => !batchIds.has(o.opId) || failedIds.has(o.opId));
+      saveUserQueue();
+
+      // Update local state only if no new local edits arrived during the flight
+      if (syncQueue.length === 0 && res.sessions && res.errors) {
+        const mappedActive = res.idMap && res.idMap[activeTestId] ? res.idMap[activeTestId] : activeTestId;
+        applyServerState({ profile: res.profile || currentProfile, sessions: res.sessions, errors: res.errors }, mappedActive);
+      } else if (res.idMap && Object.keys(res.idMap).length) {
+        // Remap temp IDs in remaining queue and in memory
+        tests.forEach(t => { if (res.idMap[t.id]) t.id = res.idMap[t.id]; });
+        entries.forEach(e => {
+          if (res.idMap[e.id]) e.id = res.idMap[e.id];
+          if (res.idMap[e.testId]) e.testId = res.idMap[e.testId];
+        });
+        if (res.idMap[activeTestId]) activeTestId = res.idMap[activeTestId];
+        if (res.idMap[editingId]) editingId = res.idMap[editingId];
+        syncQueue.forEach(q => {
+          if (q.data.session_id && res.idMap[q.data.session_id]) q.data.session_id = res.idMap[q.data.session_id];
+          if (q.data.error_id && res.idMap[q.data.error_id]) q.data.error_id = res.idMap[q.data.error_id];
+        });
+        saveUserQueue();
+        saveUserCache();
+        render();
+      }
+
+      if (failedIds.size > 0) {
+        lastSyncError = (res.failed[0] && res.failed[0].error) || 'Một số mục chưa lưu được.';
+        if (showFeedback) showToast(`Còn ${failedIds.size} mục chưa đồng bộ: ${lastSyncError}`);
+      } else if (showFeedback) {
+        showToast(`Đã đồng bộ ${batch.length} thay đổi lên Google Sheets.`);
+      }
+    } catch (error) {
+      lastSyncError = friendlyError(error);
+      if (showFeedback) showToast(`Đồng bộ thất bại: ${lastSyncError}`);
+    } finally {
+      isSyncing = false;
+      updateSyncBadge();
+    }
+  }
+
+  async function flushQueueIndividually_(batch) {
+    const idMap = {};
+    const doneIds = new Set();
+    const resolve = v => idMap[v] || v;
+    for (const op of batch) {
+      try {
+        const d = { ...op.data };
+        if (d.session_id) d.session_id = resolve(d.session_id);
+        if (d.error_id) d.error_id = resolve(d.error_id);
+        if (op.type === 'create_session') {
+          const r = await apiCall('create_session', d);
+          if (d.temp_id) idMap[d.temp_id] = r.session.session_id;
+        } else if (op.type === 'create_error') {
+          const r = await apiCall('create_error', d);
+          if (d.temp_id) idMap[d.temp_id] = r.error.error_id;
+        } else if (!String(d.session_id || '').startsWith('tmp_') && !String(d.error_id || '').startsWith('tmp_')) {
+          await apiCall(op.type, d);
+        }
+        doneIds.add(op.opId);
+      } catch (e) {
+        lastSyncError = friendlyError(e);
+        break;
+      }
+    }
+    syncQueue = syncQueue.filter(o => !doneIds.has(o.opId));
+    Object.keys(idMap).forEach(tmp => {
+      tests.forEach(t => { if (t.id === tmp) t.id = idMap[tmp]; });
+      entries.forEach(e => {
+        if (e.id === tmp) e.id = idMap[tmp];
+        if (e.testId === tmp) e.testId = idMap[tmp];
+      });
+      if (activeTestId === tmp) activeTestId = idMap[tmp];
+      if (editingId === tmp) editingId = idMap[tmp];
+    });
+    saveUserQueue();
+    saveUserCache();
+    render();
+  }
+
+  // Click pill to force sync right away
+  $('#sync-status-btn')?.addEventListener('click', () => flushSyncQueue(true));
+
   function applyAccountHeader(profile) {
     $('#account-name').textContent = profile.display_name || profile.email || 'Tài khoản';
     const av = $('#account-avatar');
@@ -1150,12 +1432,14 @@
       displayName: data.profile.display_name,
       avatarUrl: data.profile.avatar_url
     };
-    tests = (data.sessions || []).map(mapSessionRow);
-    entries = (data.errors || []).map(mapErrorRow);
+    tests = (data.sessions || []).map(row => row.name && !row.session_name ? row : mapSessionRow(row));
+    entries = (data.errors || []).map(row => row.testId && !row.session_id ? row : mapErrorRow(row));
     activeTestId = preserveActiveId && tests.some(t => t.id === preserveActiveId)
       ? preserveActiveId
       : (tests[0]?.id || null);
     applyAccountHeader(currentProfile);
+    saveUserCache();
+    updateSyncBadge();
     render();
   }
   async function loadRemoteData(preserveActiveId = null) {
@@ -1169,8 +1453,11 @@
     authMessage('Đang xác thực tài khoản Google và tải dữ liệu từ Google Sheets…', 'info');
     try {
       const data = await apiCall('bootstrap', {});
+      syncQueue = loadUserQueue(data.profile.user_id);
       applyServerState(data);
       appReady = true;
+      startPeriodicSync();
+      if (syncQueue.length) scheduleSync(600);
       authScreen.hidden = true;
       appShell.hidden = false;
       authMessage('');
@@ -1567,7 +1854,7 @@
   if (!draftObserverInstalled) {
     draftObserverInstalled = true;
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) saveFormDraft();
+      if (document.hidden) { saveFormDraft(); if (appReady && syncQueue.length) flushSyncQueue(); }
     });
     window.addEventListener('pagehide', () => {
       saveFormDraft();
@@ -1579,13 +1866,18 @@
       }
     });
     window.addEventListener('offline', () => {
-      if (appReady) showToast('Đang ngoại tuyến — nội dung bạn nhập vẫn được giữ an toàn.');
+      updateSyncBadge();
+      if (appReady) showToast('Đang ngoại tuyến — thay đổi mới sẽ lưu tạm và tự đồng bộ khi có mạng.');
     });
     window.addEventListener('online', () => {
-      if (appReady) showToast('Đã kết nối mạng trở lại. Bạn có thể tiếp tục lưu dữ liệu.');
+      updateSyncBadge();
+      if (appReady) {
+        showToast('Đã kết nối mạng — đang đồng bộ các thay đổi chờ lưu…');
+        if (syncQueue.length) flushSyncQueue();
+      }
     });
     window.addEventListener('beforeunload', event => {
-      if (appReady && isFormDirty()) {
+      if (appReady && (isFormDirty() || syncQueue.length > 0)) {
         saveFormDraft();
         event.preventDefault();
         event.returnValue = '';
@@ -1650,31 +1942,19 @@
     if (!item.testId) { showToast('Hãy tạo hoặc chọn một bài luyện trước.'); return; }
 
     const wasEditing = editingId !== null;
-    const submitButton = $('#submit-btn');
-    savingRecord = true;
-    submitButton.disabled = true;
-    $('#submit-btn span').textContent = 'Đang lưu…';
-    try {
-      const payload = toErrorPayload(item);
-      if (wasEditing) {
-        const res = await apiCall('update_error', payload);
-        const mapped = mapErrorRow(res.error);
-        entries = entries.map(x => x.id === mapped.id ? mapped : x);
-      } else {
-        const res = await apiCall('create_error', payload);
-        const mapped = mapErrorRow(res.error);
-        entries.push(mapped);
-      }
-      render();
-      resetForm();
-      showToast(wasEditing ? 'Google Sheets đã xác nhận cập nhật bản ghi.' : `Google Sheets đã lưu lỗi vào ${currentTest()?.name || 'bài luyện'}.`);
-    } catch (error) {
-      showToast(`Không lưu được: ${friendlyError(error)}`);
-      $('#submit-btn span').textContent = wasEditing ? 'Cập nhật' : 'Lưu lỗi';
-    } finally {
-      savingRecord = false;
-      submitButton.disabled = false;
+    const payload = toErrorPayload(item);
+    const nowIso = new Date().toISOString();
+    if (wasEditing) {
+      entries = entries.map(x => x.id === item.id ? { ...x, ...item, updatedAt: nowIso } : x);
+      enqueueSyncOp('update_error', payload);
+    } else {
+      const tempId = genTempId('err');
+      entries.push({ ...item, id: tempId, createdAt: nowIso });
+      enqueueSyncOp('create_error', { ...payload, temp_id: tempId });
     }
+    render();
+    resetForm();
+    showToast(wasEditing ? 'Đã cập nhật ngay (đang chờ đồng bộ Google Sheets).' : `Đã lưu tạm vào ${currentTest()?.name || 'bài luyện'} — tự đồng bộ sau ít giây.`);
   });
   $('#cancel-edit').addEventListener('click', resetForm);
 
@@ -1693,19 +1973,16 @@
     },0);
     let nextNumber = maxNumber + 1;
     while (tests.some(test => test.name === `Bài luyện ${nextNumber}`)) nextNumber++;
-    const button = $('#add-test-btn');
-    setButtonBusy(button,true,'Đang tạo…');
-    try {
-      const res = await apiCall('create_session', { session_name: `Bài luyện ${nextNumber}`, test_date: localDate() });
-      const created = mapSessionRow(res.session);
-      tests.push(created);
-      activeTestId = created.id;
-      $('#search').value=''; $('#filter-passage').value=''; typeFilter.value='';
-      resetForm(); render();
-      $(`#practice-tabs [data-test-id="${CSS.escape(created.id)}"]`)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
-      showToast(`Google Sheets đã xác nhận tạo Bài luyện ${nextNumber}.`);
-    } catch (error) { showToast(`Không tạo được bài luyện: ${friendlyError(error)}`); }
-    finally { setButtonBusy(button,false); }
+    const tempId = genTempId('ses');
+    const sessionName = `Bài luyện ${nextNumber}`;
+    const testDate = localDate();
+    tests.push({ id: tempId, name: sessionName, testDate, notes: '', createdAt: new Date().toISOString() });
+    activeTestId = tempId;
+    $('#search').value=''; $('#filter-passage').value=''; typeFilter.value='';
+    resetForm(); render();
+    enqueueSyncOp('create_session', { temp_id: tempId, session_name: sessionName, test_date: testDate });
+    $(`#practice-tabs [data-test-id="${CSS.escape(tempId)}"]`)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+    showToast(`Đã tạo ${sessionName} ngay (tự đồng bộ sau ít giây).`);
   });
   $('#rename-test-btn').addEventListener('click', async () => {
     const test = currentTest();
@@ -1714,14 +1991,10 @@
     if (proposed === null) return;
     const name = proposed.trim();
     if (!name) { showToast('Tên bài luyện không được để trống.'); return; }
-    const button = $('#rename-test-btn'); setButtonBusy(button,true,'Đang đổi tên…');
-    try {
-      const res = await apiCall('update_session', { session_id: test.id, session_name: name });
-      test.name = res.session.session_name;
-      render();
-      showToast('Google Sheets đã xác nhận đổi tên bài luyện.');
-    } catch (error) { showToast(`Không đổi tên được: ${friendlyError(error)}`); }
-    finally { setButtonBusy(button,false); }
+    test.name = name;
+    render();
+    enqueueSyncOp('update_session', { session_id: test.id, session_name: name });
+    showToast('Đã đổi tên ngay (tự đồng bộ sau ít giây).');
   });
   $('#delete-test-btn').addEventListener('click', async () => {
     const test = currentTest();
@@ -1729,15 +2002,13 @@
     const count = entries.filter(item => item.testId === test.id).length;
     const confirmed = confirm(`Xóa “${test.name}” và ${count} lỗi thuộc bài này? Thao tác này sẽ xóa các lỗi liên quan trên Google Sheets.`);
     if (!confirmed) return;
-    const button = $('#delete-test-btn'); setButtonBusy(button,true,'Đang xóa…');
-    try {
-      await apiCall('delete_session', { session_id: test.id });
-      const remaining = tests.filter(item => item.id !== test.id);
-      await loadRemoteData(remaining[0]?.id || null);
-      resetForm();
-      showToast(`Đã xóa bài luyện và ${count} lỗi liên quan trên Google Sheets.`);
-    } catch (error) { showToast(`Không xóa được bài luyện: ${friendlyError(error)}`); }
-    finally { setButtonBusy(button,false); }
+    const targetId = test.id;
+    tests = tests.filter(item => item.id !== targetId);
+    entries = entries.filter(item => item.testId !== targetId);
+    activeTestId = tests[0]?.id || null;
+    resetForm(); render();
+    enqueueSyncOp('delete_session', { session_id: targetId });
+    showToast(`Đã xóa bài luyện và ${count} lỗi liên quan (tự đồng bộ sau ít giây).`);
   });
 
   body.addEventListener('click', async event => {
@@ -1756,19 +2027,11 @@
     if (deleteButton) {
       const id = deleteButton.dataset.delete;
       if (!confirm('Xóa bản ghi lỗi này?')) return;
-      deleteButton.disabled = true;
-      deleteButton.title = 'Đang xóa…';
-      try {
-        await apiCall('delete_error', { error_id: id });
-        entries = entries.filter(x => String(x.id) !== id);
-        render();
-        if (String(editingId) === id) resetForm();
-        showToast('Google Sheets đã xác nhận xóa bản ghi.');
-      } catch (error) {
-        showToast(`Không xóa được bản ghi: ${friendlyError(error)}`);
-        deleteButton.disabled = false;
-        deleteButton.title = 'Xóa bản ghi';
-      }
+      entries = entries.filter(x => String(x.id) !== id);
+      render();
+      if (String(editingId) === id) resetForm();
+      enqueueSyncOp('delete_error', { error_id: id });
+      showToast('Đã xóa bản ghi ngay (tự đồng bộ sau ít giây).');
     }
   });
   ['search','filter-passage','filter-type'].forEach(id => $('#'+id).addEventListener(id==='search'?'input':'change', render));
@@ -1804,6 +2067,15 @@
     finally { setButtonBusy(button, false); }
   });
   $('#logout-btn').addEventListener('click', async () => {
+    if (syncQueue.length > 0) {
+      const ok = confirm(`Bạn còn ${syncQueue.length} thay đổi chưa đồng bộ lên Google Sheets. Nhấn OK để đồng bộ ngay trước khi đăng xuất, hoặc Cancel để hủy đăng xuất.`);
+      if (!ok) return;
+      await flushSyncQueue(true);
+      if (syncQueue.length > 0) {
+        const force = confirm('Vẫn còn dữ liệu chưa đồng bộ được. Tiếp tục đăng xuất? (Dữ liệu chờ lưu vẫn được giữ tạm theo tài khoản trên máy này.)');
+        if (!force) return;
+      }
+    }
     const tokenToRevoke = currentSessionToken;
     if (tokenToRevoke && isConfigured()) {
       try { await apiCall('logout_local', {}, { public: true }); } catch {}
@@ -1954,8 +2226,10 @@
       const result = await apiCall('login_local', { username, password }, { public: true });
       clearPrivateWorkspace();
       storeLocalSession(result.sessionToken);
+      syncQueue = loadUserQueue(result.profile.user_id);
       applyServerState(result);
       appReady = true;
+      startPeriodicSync();
       authScreen.hidden = true;
       appShell.hidden = false;
       formEl.reset();
@@ -1999,8 +2273,10 @@
       const result = await apiCall('register_local', { username, display_name, password }, { public: true });
       clearPrivateWorkspace();
       storeLocalSession(result.sessionToken);
+      syncQueue = loadUserQueue(result.profile.user_id);
       applyServerState(result);
       appReady = true;
+      startPeriodicSync();
       authScreen.hidden = true;
       appShell.hidden = false;
       formEl.reset();
@@ -2020,8 +2296,11 @@
     authMessage('Đang khôi phục phiên đăng nhập…', 'info');
     try {
       const data = await apiCall('bootstrap', {});
+      syncQueue = loadUserQueue(data.profile.user_id);
       applyServerState(data);
       appReady = true;
+      startPeriodicSync();
+      if (syncQueue.length) scheduleSync(600);
       authScreen.hidden = true;
       appShell.hidden = false;
       authMessage('');
