@@ -868,6 +868,8 @@
   const authScreen = $('#auth-screen');
   const SESSION_TOKEN_KEY = 'ielts-reading-google-id-token:' + location.pathname;
   const LOCAL_SESSION_KEY = 'ielts-reading-local-session:' + location.pathname;
+  const LAST_USER_KEY = 'ielts-reading-last-user:' + location.pathname;
+  const EXPLICIT_LOGOUT_KEY = 'ielts-reading-logged-out:' + location.pathname;
   const STORE_KEY = 'ielts-reading-error-log-v3:' + location.pathname;
   const LEGACY_STORE_KEY = 'ielts-reading-error-log-v2:' + location.pathname;
 
@@ -922,39 +924,64 @@
     if (!payload || !payload.exp) return false;
     return Number(payload.exp) * 1000 > Date.now() + 15000;
   }
+  function rememberLastUser(uid) {
+    try {
+      if (uid) localStorage.setItem(LAST_USER_KEY, String(uid));
+      else localStorage.removeItem(LAST_USER_KEY);
+    } catch {}
+  }
+  function readLastUser() {
+    try { return localStorage.getItem(LAST_USER_KEY) || ''; }
+    catch { return ''; }
+  }
+  function setExplicitLogout(flag) {
+    try {
+      if (flag) localStorage.setItem(EXPLICIT_LOGOUT_KEY, '1');
+      else localStorage.removeItem(EXPLICIT_LOGOUT_KEY);
+    } catch {}
+  }
+  function wasExplicitLogout() {
+    try { return localStorage.getItem(EXPLICIT_LOGOUT_KEY) === '1'; }
+    catch { return false; }
+  }
+
   function storeSessionToken(token) {
     currentIdToken = token || '';
     if (currentIdToken) {
       currentSessionToken = '';
-      try { sessionStorage.removeItem(LOCAL_SESSION_KEY); } catch {}
+      setExplicitLogout(false);
+      try { localStorage.removeItem(LOCAL_SESSION_KEY); sessionStorage.removeItem(LOCAL_SESSION_KEY); } catch {}
     }
     try {
-      if (currentIdToken) sessionStorage.setItem(SESSION_TOKEN_KEY, currentIdToken);
-      else sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      if (currentIdToken) localStorage.setItem(SESSION_TOKEN_KEY, currentIdToken);
+      else { localStorage.removeItem(SESSION_TOKEN_KEY); sessionStorage.removeItem(SESSION_TOKEN_KEY); }
     } catch {}
   }
   function readSessionToken() {
-    try { return sessionStorage.getItem(SESSION_TOKEN_KEY) || ''; }
+    try { return localStorage.getItem(SESSION_TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || ''; }
     catch { return ''; }
   }
   function storeLocalSession(token) {
     currentSessionToken = token || '';
     if (currentSessionToken) {
       currentIdToken = '';
-      try { sessionStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
+      setExplicitLogout(false);
+      try { localStorage.removeItem(SESSION_TOKEN_KEY); sessionStorage.removeItem(SESSION_TOKEN_KEY); } catch {}
     }
     try {
-      if (currentSessionToken) sessionStorage.setItem(LOCAL_SESSION_KEY, currentSessionToken);
-      else sessionStorage.removeItem(LOCAL_SESSION_KEY);
+      if (currentSessionToken) localStorage.setItem(LOCAL_SESSION_KEY, currentSessionToken);
+      else { localStorage.removeItem(LOCAL_SESSION_KEY); sessionStorage.removeItem(LOCAL_SESSION_KEY); }
     } catch {}
   }
   function readLocalSession() {
-    try { return sessionStorage.getItem(LOCAL_SESSION_KEY) || ''; }
+    try { return localStorage.getItem(LOCAL_SESSION_KEY) || sessionStorage.getItem(LOCAL_SESSION_KEY) || ''; }
     catch { return ''; }
   }
-  function clearAllTokens() {
+  function clearAllTokens(markExplicitLogout = false) {
     storeSessionToken('');
     storeLocalSession('');
+    rememberLastUser('');
+    if (markExplicitLogout) setExplicitLogout(true);
   }
 
   function authMessage(message, kind = 'info') {
@@ -1273,6 +1300,7 @@
     syncQueue.push(op);
     lastSyncError = '';
     saveUserQueue();
+    rememberLastUser(currentUser.id);
     saveUserCache();
     updateSyncBadge();
     scheduleSync();
@@ -1483,7 +1511,7 @@
             authMessage('Không nhận được token xác thực từ Google. Vui lòng thử lại.', 'error');
           }
         },
-        auto_select: false,
+        auto_select: !wasExplicitLogout(),
         cancel_on_tap_outside: true
       });
       gisInitialized = true;
@@ -1498,6 +1526,9 @@
       logo_alignment: 'left',
       width: Math.min(360, Math.max(240, container.parentElement?.clientWidth - 20 || 320))
     });
+    if (!wasExplicitLogout() && !currentIdToken && !currentSessionToken) {
+      try { window.google.accounts.id.prompt(); } catch {}
+    }
   }
 
   // Embedded HTML snapshots and the two historical localStorage keys are only import sources.
@@ -2081,7 +2112,7 @@
       try { await apiCall('logout_local', {}, { public: true }); } catch {}
     }
     clearFormDraft();
-    clearAllTokens();
+    clearAllTokens(true);
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch {}
     clearPrivateWorkspace();
     showAuth('Bạn đã đăng xuất. Dữ liệu riêng đã được gỡ khỏi giao diện.', 'info');
@@ -2292,6 +2323,40 @@
   async function restoreLocalSession(token) {
     clearPrivateWorkspace();
     storeLocalSession(token);
+    const cachedUid = readLastUser();
+    const cached = cachedUid ? loadUserCache(cachedUid) : null;
+    if (cached && cached.profile && cached.profile.user_id === cachedUid) {
+      syncQueue = loadUserQueue(cachedUid);
+      applyServerState(
+        { profile: cached.profile, sessions: cached.sessions || [], errors: cached.errors || [] },
+        cached.activeTestId || null
+      );
+      appReady = true;
+      startPeriodicSync();
+      authScreen.hidden = true;
+      appShell.hidden = false;
+      authMessage('');
+      restoreFormDraftIfAny();
+      // Validate session & refresh silently in background (flush pending queue first if any)
+      try {
+        if (syncQueue.length > 0) {
+          await flushSyncQueue(false);
+        } else {
+          const data = await apiCall('bootstrap', {});
+          if (syncQueue.length === 0) {
+            applyServerState(data, activeTestId);
+          }
+        }
+      } catch (error) {
+        if (/^AUTH_(EXPIRED|REQUIRED|INVALID_)/.test(String(error?.code || ''))) {
+          clearAllTokens();
+          clearPrivateWorkspace();
+          showAuth(friendlyError(error), 'info');
+        }
+      }
+      return;
+    }
+
     authScreen.hidden = false;
     authMessage('Đang khôi phục phiên đăng nhập…', 'info');
     try {
@@ -2306,7 +2371,9 @@
       authMessage('');
       restoreFormDraftIfAny();
     } catch (error) {
-      clearAllTokens();
+      if (/^AUTH_(EXPIRED|REQUIRED|INVALID_)/.test(String(error?.code || ''))) {
+        clearAllTokens();
+      }
       clearPrivateWorkspace();
       showAuth(friendlyError(error), 'info');
     }
